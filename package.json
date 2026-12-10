@@ -1,0 +1,61 @@
+{
+  "name": "socp-table-kit",
+  "version": "0.1.0",
+  "description": "React data table and composable column filters built on AG Grid Community.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jhdouble10s-commits/socp-table-kit.git"
+  },
+  "homepage": "https://github.com/jhdouble10s-commits/socp-table-kit#readme",
+  "bugs": "https://github.com/jhdouble10s-commits/socp-table-kit/issues",
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-css.mjs",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "demo": "vite demo",
+    "demo:build": "vite build demo --outDir ../demo-dist",
+    "check": "npm run build && npm test && npm run demo:build"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "ag-grid-community": "^36.2.0",
+    "ag-grid-react": "^36.2.0"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "ag-grid-community": "36.2.0",
+    "ag-grid-react": "36.2.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "vite": "8.4.2",
+    "jsdom": "^27.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1"
+  }
+}
