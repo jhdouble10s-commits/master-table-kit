@@ -30,11 +30,13 @@ type Stage = "closed" | "column" | "operator" | "value";
 
 export function ColumnSearch({
   columns,
+  labels,
   kinds,
   rules,
   onChange,
 }: {
   columns: string[];
+  labels?: Record<string, string>;
   kinds: Record<string, ColumnKind>;
   rules: RuleType[];
   onChange: (rules: RuleType[]) => void;
@@ -56,9 +58,11 @@ export function ColumnSearch({
         ]
       : columns
           .filter((c) =>
-            c.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+            (labels?.[c] ?? c)
+              .toLocaleLowerCase()
+              .includes(search.toLocaleLowerCase()),
           )
-          .map((c) => ({ value: c, label: c }));
+          .map((c) => ({ value: c, label: labels?.[c] ?? c }));
 
   useEffect(() => {
     if (stage !== "closed") input.current?.focus();
@@ -130,7 +134,10 @@ export function ColumnSearch({
       }}
     >
       {rules.map((rule, index) => {
-        const label = filterRuleLabels({ combinator: "and", rules: [rule] })[0];
+        const label = filterRuleLabels({
+          combinator: "and",
+          rules: [{ ...rule, field: labels?.[rule.field] ?? rule.field }],
+        })[0];
         return (
           <button
             type="button"
@@ -154,7 +161,7 @@ export function ColumnSearch({
             aria-label={`${column} change column`}
             onClick={chooseAnotherColumn}
           >
-            {column}
+            {labels?.[column] ?? column}
           </button>
           {stage === "value"
             ? ` ${[...textOperators, ...comparableOperators].find((item) => item.value === operator)?.label || operator}`

@@ -18,7 +18,7 @@ const range = (value: unknown): [unknown, unknown] => {
   return [start, end];
 };
 
-function comparable(value: unknown, kind: ColumnKind): number | string | null {
+export function comparable(value: unknown, kind: ColumnKind): number | string | null {
   if (kind === "number") {
     if (isEmpty(value)) return null;
     const number = Number(value);

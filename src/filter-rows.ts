@@ -18,10 +18,12 @@ export function filterRows<T extends Row>(
     .map((s) => s.trim())
     .filter(Boolean);
   return rows.filter((row) => {
-    const text = fields
-      .map((field) => String(row[field] ?? ""))
-      .join("\n")
-      .toLocaleLowerCase();
+    const text = !terms.length
+      ? ""
+      : fields
+          .map((field) => String(row[field] ?? ""))
+          .join("\n")
+          .toLocaleLowerCase();
     return (
       (!terms.length || terms.some((term) => text.includes(term))) &&
       (!state.query || matchesFilterQuery(state.query, row, kinds)) &&

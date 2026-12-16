@@ -12,6 +12,8 @@ vi.mock("ag-grid-react", () => ({
   ),
 }));
 import { DataTable } from "../src/data-table";
+import { RowSourceTable } from "../src/row-source-table";
+import type { PageLoader, TablePage } from "../src/page";
 afterEach(cleanup);
 describe("React integration", () => {
   it("adds and removes a numeric range through keyboard interaction", async () => {
@@ -73,4 +75,42 @@ describe("React integration", () => {
         .value,
     ).toBe("");
   });
+});
+
+type Item = { id: string; name: string };
+const identity = (row: Item) => row.id;
+const fields = [{ field: "name" as const, headerName: "Product" }];
+it("discards a superseded server response and retries a failed refresh", async () => {
+  const user = userEvent.setup();
+  const pending: {
+    signal: AbortSignal;
+    resolve: (page: TablePage<Item>) => void;
+    reject: () => void;
+  }[] = [];
+  const load: PageLoader<Item> = (_, signal) =>
+    new Promise((resolve, reject) => pending.push({ resolve, reject, signal }));
+  function table(refreshKey: number) {
+    return (
+      <RowSourceTable
+        columns={fields}
+        getRowId={identity}
+        loadPage={load}
+        refreshKey={refreshKey}
+      />
+    );
+  }
+  const view = render(table(1));
+  view.rerender(table(2));
+  expect(pending[0].signal.aborted).toBe(true);
+  pending[1].resolve({ total: 1, rows: [{ id: "a", name: "latest" }] });
+  expect(await screen.findByText(/latest/)).toBeTruthy();
+  pending[0].resolve({ total: 1, rows: [{ id: "b", name: "stale" }] });
+  await user.click(screen.getByLabelText("Column search"));
+  expect(screen.getByRole("option", { name: "Product" })).toBeTruthy();
+  expect(screen.queryByText(/stale/)).toBeNull();
+  view.rerender(table(3));
+  pending[2].reject();
+  await user.click(await screen.findByText("Retry"));
+  pending[3].resolve({ total: 1, rows: [{ id: "d", name: "restored" }] });
+  expect(await screen.findByText(/restored/)).toBeTruthy();
 });

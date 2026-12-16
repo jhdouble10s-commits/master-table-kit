@@ -1,6 +1,10 @@
-# SOCP Table Kit
+# Master Table Kit
 
-Reusable React tables and column filters extracted from SOCP_DATA. Built on **AG Grid Community**, with a standalone TypeScript filter engine. MIT licensed.
+React tables for local arrays and paged APIs, built on **AG Grid Community**. Includes a standalone TypeScript filter engine. MIT licensed.
+
+[한국어 안내](#한국어-안내) · [Mobile and dark theme](docs/mobile-dark.png)
+
+![Inventory demo with synthetic product data](docs/inventory.png)
 
 - Sortable, resizable columns; pagination; optional multi-row selection.
 - Global search: comma/newline-separated terms match **any** term.
@@ -11,19 +15,103 @@ Reusable React tables and column filters extracted from SOCP_DATA. Built on **AG
 
 ## Install
 
-The initial release is distributed through GitHub (not the npm registry):
+Install from the GitHub tag.
 
 ```sh
-npm install github:jhdouble10s-commits/socp-table-kit#v0.1.0 ag-grid-community@^36.2.0 ag-grid-react@^36.2.0
+npm install github:jhdouble10s-commits/master-table-kit#v1.0.0 ag-grid-community@^36.2.0 ag-grid-react@^36.2.0
 ```
 
 Your application must also have React and React DOM installed. Peer ranges allow React 18.3 and 19; this release is tested with React 19.3.1 and AG Grid 36.2.0. Git installs run the package's `prepare` build; use Node 24+ with npm and Git available. Do not disable lifecycle scripts for source installs.
 
-## React example
+## RowSourceTable
+
+Use `RowSourceTable` for page-scoped selection, column filters, server queries, sorting, image previews and XLSX downloads. The original `DataTable`, `ColumnSearch`, CSS classes and `/core` exports remain available. When moving from v0.1.0, update package imports from `socp-table-kit` to `master-table-kit`, including the stylesheet. The original Git tag remains available.
 
 ```tsx
-import { DataTable, type TableColumn } from "socp-table-kit";
-import "socp-table-kit/styles.css";
+"use client";
+import { useState } from "react";
+import {
+  createTableView,
+  RowSourceTable,
+  type TableColumn,
+} from "master-table-kit";
+import "master-table-kit/styles.css";
+
+type Item = { id: string; name: string; price: number };
+const rows: Item[] = [
+  { id: "001", name: "Canvas tote", price: 24 },
+  { id: "002", name: "Notebook", price: 8 },
+];
+const columns: TableColumn<Item>[] = [
+  { field: "id", headerName: "Item ID", width: 120 },
+  { field: "name", headerName: "Product", flex: 1 },
+  { field: "price", headerName: "Price", kind: "number" },
+];
+const getRowId = (item: Item) => item.id;
+
+export default function Inventory() {
+  const [view] = useState(createTableView);
+  const [count, setCount] = useState(0);
+  return (
+    <RowSourceTable
+      name="Inventory"
+      rows={rows}
+      columns={columns}
+      getRowId={getRowId}
+      exportName="Inventory"
+      view={view}
+      toolbar={<span>{count} selected</span>}
+      onSelectionChange={(items) => setCount(items.length)}
+    />
+  );
+}
+```
+
+### Server paging
+
+Pass exactly one of `rows` or `loadPage`. Use a stable loader reference. The [demo](demo/main.tsx) simulates an asynchronous server with synthetic data.
+
+```tsx
+import type { PageLoader } from "master-table-kit";
+
+const loadPage: PageLoader<Item> = async (request, signal) => {
+  const response = await fetch("/api/inventory", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!response.ok) throw new Error("Request failed");
+  return response.json();
+};
+
+// Inside your component
+<RowSourceTable columns={columns} loadPage={loadPage} getRowId={getRowId} />;
+```
+
+- Requests include zero-based `offset`, `size`, `quick`, `rules` and optional `sort` with `colId` (the field key) and `descending`. Filter and sort before slicing. The server must enforce authorization and validate fields, operators and page sizes.
+- Return `{ rows, total }` with the total **filtered** count and a full page, except at the end. Use a stable tie-breaker for consistent paging. The component cancels stale loads and offers retry on failure. Change `refreshKey` to reload.
+- Use `queryRows(rows, columns, request)` from `master-table-kit/core` to apply the same filters and sort order to an in-memory array.
+
+### Display and export options
+
+| Option                         | Behavior                                                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getRowId`                     | Required unique, stable string ID. Checkboxes select rows on the current page.                                                                                                                       |
+| `pageSize`, `height`           | Initial page size (50) and grid height (520px).                                                                                                                                                      |
+| `columns`                      | Flat field keys with AG Grid definitions. Use `kind` for number and date comparisons. Search menus display column labels.                                                                            |
+| `view`                         | Keep one `createTableView()` per tab in the parent. Remount with a different React key when switching tabs. Search, sort, page, scroll and resized widths are held in memory.                        |
+| `links`                        | Map a field to `{ urlField, label? }`. HTTP(S) image paths support hover and dialog previews. Only enable this for trusted image sources.                                                            |
+| `toolbar`, `name`, `className` | Custom actions, accessible table name and container class.                                                                                                                                           |
+| `exportName`                   | Enables XLSX export of filtered rows across pages. Reads raw values for columns without `hide: true`. Remote loaders receive up to 1,000 rows per call. The workbook is assembled in browser memory. |
+
+Search, sorting and export use flat row values. Only provide authorized data to the browser. Hidden columns are a display setting. The package contains no application credentials, database adapter or business logic.
+
+## DataTable example
+
+```tsx
+import { DataTable, type TableColumn } from "master-table-kit";
+import "master-table-kit/styles.css";
 
 type Product = { id: string; name: string; price: number; ordered: string };
 const rows: Product[] = [
@@ -71,7 +159,7 @@ const [filters, setFilters] = useState<FilterState>({ quick: "", rules: [] });
 />;
 ```
 
-Import `useState` from React and `FilterState` from `socp-table-kit`. Reset clears quick search, column rules, and the programmatic query. Nested query groups can be supplied via `filters.query`; this release does not include a visual nested-group editor.
+Import `useState` from React and `FilterState` from `master-table-kit`. Reset clears quick search, column rules, and the programmatic query. Nested query groups can be supplied via `filters.query`; this release does not include a visual nested-group editor.
 
 ### Standalone column search
 
@@ -89,7 +177,7 @@ Import `ColumnSearch` and `FilterRule` from the package, keep `rules` in `useSta
 ### Filter engine without React
 
 ```ts
-import { filterRows, type FilterQuery } from "socp-table-kit/core";
+import { filterRows, type FilterQuery } from "master-table-kit/core";
 
 const query: FilterQuery = {
   combinator: "and",
@@ -113,9 +201,9 @@ Supported operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `contains`, `containsAny`,
 
 ## Styling and framework use
 
-Import `socp-table-kit/styles.css` once. Custom selectors use the `stk-` prefix; no global styles or Tailwind installation is required. Override `--stk-border`, `--stk-bg`, `--stk-text`, `--stk-accent`, and `--stk-soft` on `.stk-table` and `.stk-column-search`. The grid theme is separately configurable via `gridOptions.theme`.
+Import `master-table-kit/styles.css` once. Custom selectors use the `stk-` prefix; no global styles or Tailwind installation is required. Override `--stk-border`, `--stk-bg`, `--stk-text`, `--stk-accent`, and `--stk-soft` on `.stk-table` and `.stk-column-search`. The grid theme is separately configurable via `gridOptions.theme`.
 
-For Next.js, render the table from a client component (`'use client'`) and import CSS in the application's appropriate global stylesheet entry. The table needs a browser DOM; the core filter functions do not. Filtering runs in memory on the supplied rows; server-side querying and persistence belong to the consuming application. This is a React library, not a native Vue/Angular component.
+For Next.js, render the table from a client component (`'use client'`) and import CSS in the application's appropriate global stylesheet entry. The table needs a browser DOM; the core filter functions do not. Use the loader contract above for remote data. This is a React library, not a native Vue/Angular component.
 
 ## Development
 
@@ -130,7 +218,7 @@ Use Node 24+. The GitHub CI runs the same checks. Tests cover filter semantics, 
 
 ## 한국어 안내
 
-다른 React 프로그램에서 사용할 수 있도록 테이블과 컬럼 필터를 추출한 패키지입니다. 위 GitHub 설치 명령으로 설치하고 `DataTable`과 CSS를 가져오면 됩니다. DB 연결이나 원본 프로그램은 필요하지 않습니다. 숫자·날짜 컬럼에는 `kind`를 명시하세요. 필터 로직만 필요하면 `socp-table-kit/core`를 사용하세요. 현재 UI 문구는 영어이며, 중첩 AND/OR 조건은 API로 설정할 수 있습니다.
+공통 테이블을 독립적으로 사용할 수 있는 React 패키지입니다. 위 설치 명령으로 설치하고 `RowSourceTable`과 CSS를 가져오세요. 로컬 배열은 `rows`, 서버 조회는 `loadPage`로 연결합니다. 전체 선택은 현재 페이지에 적용되고 엑셀에는 검색 결과 전체가 저장됩니다. 기존 `DataTable`과 `ColumnSearch`도 유지합니다. DB 연결이나 원본 프로그램은 필요하지 않습니다. 숫자·날짜 컬럼에는 `kind`를 명시하세요. 필터 로직만 필요하면 `master-table-kit/core`를 사용하세요. 현재 UI 문구는 영어이며, 중첩 AND/OR 조건은 API로 설정할 수 있습니다.
 
 ## License
 

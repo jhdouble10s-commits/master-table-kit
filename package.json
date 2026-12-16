@@ -1,15 +1,15 @@
 {
-  "name": "socp-table-kit",
-  "version": "0.1.0",
+  "name": "master-table-kit",
+  "version": "1.0.0",
   "description": "React data table and composable column filters built on AG Grid Community.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jhdouble10s-commits/socp-table-kit.git"
+    "url": "git+https://github.com/jhdouble10s-commits/master-table-kit.git"
   },
-  "homepage": "https://github.com/jhdouble10s-commits/socp-table-kit#readme",
-  "bugs": "https://github.com/jhdouble10s-commits/socp-table-kit/issues",
+  "homepage": "https://github.com/jhdouble10s-commits/master-table-kit#readme",
+  "bugs": "https://github.com/jhdouble10s-commits/master-table-kit/issues",
   "files": [
     "dist",
     "LICENSE",
@@ -36,26 +36,29 @@
     "test": "vitest run",
     "demo": "vite demo",
     "demo:build": "vite build demo --outDir ../demo-dist",
-    "check": "npm run build && npm test && npm run demo:build"
+    "check": "npm run build && tsc -p tsconfig.check.json && npm test && npm run demo:build"
   },
   "peerDependencies": {
-    "react": "^18.3.1 || ^19.0.0",
-    "react-dom": "^18.3.1 || ^19.0.0",
     "ag-grid-community": "^36.2.0",
-    "ag-grid-react": "^36.2.0"
+    "ag-grid-react": "^36.2.0",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
   },
   "devDependencies": {
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "ag-grid-community": "36.2.0",
-    "ag-grid-react": "36.2.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2",
-    "vite": "8.4.2",
+    "ag-grid-community": "36.2.0",
+    "ag-grid-react": "36.2.0",
     "jsdom": "^27.0.0",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "write-excel-file": "4.1.1"
   }
 }

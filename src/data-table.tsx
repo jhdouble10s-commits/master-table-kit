@@ -1,11 +1,5 @@
 "use client";
-import {
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ClipboardEvent,
-} from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { AgGridReact, type AgGridReactProps } from "ag-grid-react";
 import {
   AllCommunityModule,
@@ -13,6 +7,7 @@ import {
   type ColDef,
   type GridApi,
 } from "ag-grid-community";
+import { copyCell } from "./copy-cell.js";
 import { ColumnSearch } from "./column-search.js";
 import { filterRows, type FilterState } from "./filter-rows.js";
 import type { ColumnKind, Row } from "./types.js";
@@ -84,29 +79,6 @@ export function DataTable<T extends Row>({
     if (filters === undefined) setInternal(next);
     onFiltersChange?.(next);
   };
-  const copyCell = (event: ClipboardEvent<HTMLDivElement>) => {
-    if (window.getSelection()?.toString()) return;
-    if (
-      (event.target as HTMLElement).closest(
-        "input,textarea,[contenteditable=true]",
-      )
-    )
-      return;
-    const cell = api.current?.getFocusedCell();
-    if (!cell || cell.rowPinned) return;
-    const node = api.current?.getDisplayedRowAtIndex(cell.rowIndex);
-    if (!node) return;
-    const value = api.current?.getCellValue({
-      rowNode: node,
-      colKey: cell.column,
-      useFormatter: true,
-    });
-    event.clipboardData.setData(
-      "text/plain",
-      value == null ? "" : String(value),
-    );
-    event.preventDefault();
-  };
   return (
     <section
       className={`stk-table ${className}`}
@@ -117,7 +89,6 @@ export function DataTable<T extends Row>({
         <textarea
           aria-label="Search all columns"
           placeholder="Search all columns"
-          title="Separate alternatives with commas or newlines"
           rows={1}
           value={current.quick}
           onChange={(e) => change({ ...current, quick: e.target.value })}
@@ -135,7 +106,10 @@ export function DataTable<T extends Row>({
       <p className="stk-count" role="status">
         {visibleRows.length} / {rows.length} rows
       </p>
-      <div style={{ height, minHeight: 240 }} onCopy={copyCell}>
+      <div
+        style={{ height, minHeight: 240 }}
+        onCopy={(event) => copyCell(api.current, event)}
+      >
         <AgGridReact<T>
           theme={themeQuartz}
           defaultColDef={defaultColDef}
