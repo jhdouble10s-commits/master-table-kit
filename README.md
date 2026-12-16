@@ -15,7 +15,13 @@ React tables for local arrays and paged APIs, built on **AG Grid Community**. In
 
 ## Install
 
-Install from the GitHub tag.
+Download the [compiled package](https://github.com/jhdouble10s-commits/master-table-kit/releases/download/v1.0.0/master-table-kit-1.0.0.tgz) and install the local file. This works with npm configurations that block Git dependencies.
+
+```sh
+npm install ./master-table-kit-1.0.0.tgz ag-grid-community@^36.2.0 ag-grid-react@^36.2.0
+```
+
+Alternatively, install from the GitHub tag if your package manager allows Git dependencies and build scripts.
 
 ```sh
 npm install github:jhdouble10s-commits/master-table-kit#v1.0.0 ag-grid-community@^36.2.0 ag-grid-react@^36.2.0
@@ -218,7 +224,7 @@ Use Node 24+. The GitHub CI runs the same checks. Tests cover filter semantics, 
 
 ## 한국어 안내
 
-공통 테이블을 독립적으로 사용할 수 있는 React 패키지입니다. 위 설치 명령으로 설치하고 `RowSourceTable`과 CSS를 가져오세요. 로컬 배열은 `rows`, 서버 조회는 `loadPage`로 연결합니다. 전체 선택은 현재 페이지에 적용되고 엑셀에는 검색 결과 전체가 저장됩니다. 기존 `DataTable`과 `ColumnSearch`도 유지합니다. DB 연결이나 원본 프로그램은 필요하지 않습니다. 숫자·날짜 컬럼에는 `kind`를 명시하세요. 필터 로직만 필요하면 `master-table-kit/core`를 사용하세요. 현재 UI 문구는 영어이며, 중첩 AND/OR 조건은 API로 설정할 수 있습니다.
+공통 테이블을 독립적으로 사용할 수 있는 React 패키지입니다. [배포 파일](https://github.com/jhdouble10s-commits/master-table-kit/releases/tag/v1.0.0)을 받아 위 명령으로 설치하고 `RowSourceTable`과 CSS를 가져오세요. 로컬 배열은 `rows`, 서버 조회는 `loadPage`로 연결합니다. 전체 선택은 현재 페이지에 적용되고 엑셀에는 검색 결과 전체가 저장됩니다. 기존 `DataTable`과 `ColumnSearch`도 유지합니다. DB 연결이나 원본 프로그램은 필요하지 않습니다. 숫자·날짜 컬럼에는 `kind`를 명시하세요. 필터 로직만 필요하면 `master-table-kit/core`를 사용하세요. 현재 UI 문구는 영어이며, 중첩 AND/OR 조건은 API로 설정할 수 있습니다.
 
 ## License
 
